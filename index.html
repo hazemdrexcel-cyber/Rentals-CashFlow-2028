@@ -35,6 +35,7 @@ input{min-width:200px}
 .kpi .v{font-size:25px;font-weight:800;margin-top:6px;color:var(--c)}
 .kpi .s{color:var(--mut);font-size:12px;margin-top:4px;min-height:16px}
 .kpi .more{font-size:11.5px;color:var(--c);font-weight:600;margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}
+.seg{display:flex;background:#eef2f8;border-radius:10px;padding:4px;gap:4px}.seg button{border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:#475569;padding:6px 12px;border-radius:7px;cursor:pointer}.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px #0f172a22}
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-bottom:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0;box-shadow:0 1px 3px #0f172a0d}
 .card h3{font-size:16px;margin-bottom:2px;color:var(--navy)}
@@ -111,7 +112,8 @@ footer{color:var(--tx);text-align:center;font-size:14px;padding:18px 0 6px;borde
 <section id="v-rent">
   <div class="kpis" id="kpis"></div>
   <div class="grid">
-    <div class="card c8"><h3>التدفقات النقدية الشهرية</h3><div class="hint">الرقم أعلى كل عمود = إجمالي الشهر بالألف ريال • الخط = التراكمي • اضغط على شهر لعرض دفعاته</div><canvas id="chM" height="360"></canvas><div class="legend" id="lgM"></div></div>
+    <div class="card c8"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div><h3>التدفقات النقدية الشهرية</h3><div class="hint" id="hintM"></div></div>
+      <div class="seg" id="segM"><button data-m="split" class="on">مقياس لكل شركة</button><button data-m="stack">مقياس موحد + التراكمي</button></div></div><canvas id="chM" height="420"></canvas><div class="legend" id="lgM"></div></div>
     <div class="card c4"><h3>التدفقات حسب المحطة / البند</h3><div class="hint">اضغط على جزء للتصفية</div><canvas id="chS" height="300"></canvas><div class="legend" id="lgS"></div></div>
   </div>
   <div class="grid">
@@ -207,7 +209,12 @@ function legend(el,items){el.innerHTML=items.map(([c,t])=>`<span><i style="backg
 function vText(x,t,cx,y,color,bold){x.save();x.translate(cx,y);x.rotate(-Math.PI/2);x.textAlign='left';x.font=`${bold?'bold ':''}11.5px ${FONT}`;x.strokeStyle='#fff';x.lineWidth=4;x.lineJoin='round';x.strokeText(t,0,4);x.fillStyle=color;x.fillText(t,0,4);x.lineWidth=1;x.restore();}
 
 // ---------- monthly chart (left -> right) ----------
+let mMode='split';
+document.querySelectorAll('#segM button').forEach(b=>b.onclick=()=>{mMode=b.dataset.m;document.querySelectorAll('#segM button').forEach(x=>x.classList.toggle('on',x===b));render();});
 function chartMonthly(list){
+  const cosAll=Object.keys(COC).filter(co=>list.some(c=>c.co===co));
+  if(mMode==='split'&&cosAll.length>1) return chartMonthlySplit(list,cosAll);
+  $('hintM').textContent='الرقم أعلى كل عمود = إجمالي الشهر بالألف ريال • الخط = التراكمي • اضغط على شهر لعرض دفعاته';
   const cv=$('chM'),{x,w,h}=setup(cv);const ms=monthsSel();const cos=Object.keys(COC);
   const data=ms.map(m=>{const o={m};cos.forEach(co=>o[co]=sum(list.filter(c=>c.co===co).map(c=>c.flows[m])));o.t=sum(cos.map(co=>o[co]));return o;});
   let cum=0;data.forEach(d=>{cum+=d.t;d.cum=cum;});
@@ -233,7 +240,33 @@ function chartMonthly(list){
     return {d,html:`<b>${mLabel(d.m)}</b><br>${cos.map(c=>`<span style="color:${COC[c]}">●</span> ${c}: <b>${fmt(d[c])}</b>`).join('<br>')}<br>إجمالي الشهر: <b>${fmt(d.t)}</b><br><span style="color:${CUMC}">التراكمي: <b>${fmt(d.cum)}</b></span>`};},
     h=>openMonth(h.d.m,list));
 }
-// fix: cumulative axis should be on the left visually? keep amounts left, cumulative right
+
+function niceMax2(v){const p=Math.pow(10,Math.floor(Math.log10(v)));const n=v/p;return ([1,1.2,1.6,2,2.4,3,4,5,6,8,10].find(s=>s>=n))*p;}
+function chartMonthlySplit(list,cos){
+  $('hintM').textContent='كل شركة بمقياس خاص بها • الأرقام بالألف ريال • اضغط على شهر لعرض دفعاته';
+  const cv=$('chM'),{x,w,h}=setup(cv);const ms=monthsSel();
+  const data=ms.map(m=>{const o={m};cos.forEach(co=>o[co]=sum(list.filter(c=>c.co===co).map(c=>c.flows[m])));o.t=sum(cos.map(co=>o[co]));return o;});
+  const L=62,R=14,T=8,B=56,gap=30,pw=w-L-R,ph=h-T-B-gap*(cos.length-1);
+  const ratios=cos.length===2?[.55,.45]:cos.map(()=>1/cos.length);
+  const bw=pw/data.length;const bwid=Math.max(4,Math.min(40,bw*.6));
+  let top=T;
+  cos.forEach((co,ci)=>{const hp=ph*ratios[ci];const mx=niceMax2(Math.max(1,...data.map(d=>d[co]))*1.18);
+    x.fillStyle=COC[co]+'10';x.fillRect(L,top,pw,hp);
+    for(let i=0;i<=4;i++){const y=top+hp-hp*i/4;x.strokeStyle=GRIDC;x.beginPath();x.moveTo(L,y);x.lineTo(w-R,y);x.stroke();x.fillStyle=MUTC;x.textAlign='right';x.font=`11.5px ${FONT}`;x.fillText(cmp(mx*i/4),L-8,y+4);}
+    x.fillStyle=COC[co];x.font=`bold 13px ${FONT}`;x.textAlign='right';x.fillText(co+' — '+cmp(sum(data.map(d=>d[co]))),w-R-6,top+16);
+    data.forEach((d,i)=>{const cx=L+bw*(i+.5),v=d[co];if(!v)return;const bh=hp*v/mx;
+      x.fillStyle=COC[co];roundRect(x,cx-bwid/2,top+hp-bh,bwid,bh,3);x.fill();
+      const lab=Math.round(v/1000).toLocaleString('en-US');x.font=`bold 11.5px ${FONT}`;
+      if(x.measureText(lab).width<=bw-2){x.textAlign='center';x.strokeStyle='#fff';x.lineWidth=4;x.lineJoin='round';x.strokeText(lab,cx,top+hp-bh-5);x.fillStyle=TXC;x.fillText(lab,cx,top+hp-bh-5);x.lineWidth=1;}
+      else vText(x,lab,cx,top+hp-bh-5,TXC,true);});
+    top+=hp+gap;});
+  x.font=`11.5px ${FONT}`;
+  data.forEach((d,i)=>{const cx=L+bw*(i+.5);x.save();x.fillStyle=TXC;x.translate(cx,h-B+10);x.rotate(-Math.PI/4);x.textAlign='right';x.fillText(mShort(d.m),0,4);x.restore();});
+  legend($('lgM'),cos.map(c=>[COC[c],c]));
+  bindHover(cv,(px,py)=>{const i=Math.floor((px-L)/bw);const d=data[i];if(!d||py>h-B+40)return null;
+    return {d,html:`<b>${mLabel(d.m)}</b><br>${cos.map(c=>`<span style="color:${COC[c]}">●</span> ${c}: <b>${fmt(d[c])}</b>`).join('<br>')}<br>إجمالي الشهر: <b>${fmt(d.t)}</b>`};},h=>openMonth(h.d.m,list));
+}
+
 // ---------- donut ----------
 function donut(cvId,lgId,items,onClick,centerLbl){
   const cv=$(cvId),{x,w,h}=setup(cv);const tot=sum(items.map(i=>i.v));const cx=w/2,cy=h/2,r=Math.min(w,h)/2-10,ri=r*.58;
