@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة الإيجارات والصكوك — قمة الريادة وخطوط المستقبل</title>
+<style>
+:root{--bg:#f3f6fb;--card:#ffffff;--card2:#f6f8fc;--line:#e2e8f0;--tx:#1e293b;--mut:#64748b;
+--teal:#0d9488;--amber:#d97706;--violet:#7c3aed;--rose:#e11d48;--green:#059669;--blue:#2563eb;--navy:#0f2a4a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;font-size:14px}
+.wrap{max-width:1500px;margin:0 auto;padding:22px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px;background:linear-gradient(120deg,#0f2a4a,#134e5e);color:#fff;border-radius:16px;padding:20px 24px;box-shadow:0 6px 20px #0f2a4a22}
+h1{font-size:25px;font-weight:800}
+.sub{color:#cfe3f0;font-size:13px;margin-top:5px}
+.credits{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.credits span{background:#ffffff1f;border:1px solid #ffffff40;border-radius:10px;padding:6px 14px;font-size:15px;color:#fff}
+.credits b{color:#fcd34d;font-weight:800}
+.toolbar{position:sticky;top:0;z-index:30;display:flex;gap:12px;align-items:stretch;background:#f3f6fbee;backdrop-filter:blur(8px);padding:10px 0;margin:-4px 0 12px}
+.toolbar .filters{margin:0;flex:1}
+.toolbar.stuck{box-shadow:0 8px 18px -10px #0f172a40}
+.tabs{display:flex;flex-direction:column;justify-content:center;gap:6px;background:var(--navy);padding:6px;border-radius:14px}
+.tab{padding:9px 18px;border-radius:9px;cursor:pointer;color:#cbd5e1;font-weight:700;border:0;background:none;font:inherit;white-space:nowrap}
+.tab.on{background:#fff;color:var(--navy)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:16px;align-items:center;box-shadow:0 1px 3px #0f172a0d}
+.filters label{color:var(--mut);font-size:12px;display:flex;flex-direction:column;gap:4px;font-weight:600}
+select,input{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;min-width:150px}
+input{min-width:200px}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit;align-self:flex-end;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:16px}
+#kpis{grid-template-columns:repeat(7,1fr)}@media(max-width:1250px){#kpis{grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:14px 16px;cursor:pointer;transition:.15s;box-shadow:0 1px 3px #0f172a0d;position:relative}
+.kpi:hover{transform:translateY(-3px);box-shadow:0 8px 20px #0f172a1a}
+.kpi .l{color:var(--mut);font-size:12.5px;font-weight:600}
+.kpi .v{font-size:25px;font-weight:800;margin-top:6px;color:var(--c)}
+.kpi .s{color:var(--mut);font-size:12px;margin-top:4px;min-height:16px}
+.kpi .more{font-size:11.5px;color:var(--c);font-weight:600;margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0;box-shadow:0 1px 3px #0f172a0d}
+.card h3{font-size:16px;margin-bottom:2px;color:var(--navy)}
+.card .hint{color:var(--mut);font-size:12px;margin-bottom:10px}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c4{grid-column:span 4}.c6{grid-column:span 6}.c7{grid-column:span 7}.c5{grid-column:span 5}
+@media(max-width:1100px){.c8,.c4,.c6,.c7,.c5{grid-column:span 12}}
+canvas{display:block;width:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--tx);margin-top:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-left:5px;vertical-align:middle}
+#tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12.5px;z-index:60;display:none;box-shadow:0 8px 24px #0f172a26;line-height:1.7;max-width:300px}
+.tblwrap{overflow:auto;max-height:560px;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:#eef2f8;color:#334155;font-weight:700;padding:9px 8px;text-align:right;cursor:pointer;white-space:nowrap;z-index:1}
+td{padding:8px;border-top:1px solid var(--line);white-space:nowrap}
+tbody tr:nth-child(even){background:#fafbfd}
+tbody tr.click{cursor:pointer}
+tbody tr:hover{background:#eef6ff}
+tfoot td{position:sticky;bottom:0;background:#0f2a4a;font-weight:700;color:#fff}
+.num{font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:700}
+.co{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px}
+.note{max-width:260px;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.modal{position:fixed;inset:0;background:#0f172a66;display:none;align-items:center;justify-content:center;z-index:40;padding:20px}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:16px;width:min(860px,100%);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 50px #0f172a40}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;border-bottom:2px solid var(--line);padding-bottom:10px}
+.mhead h3{color:var(--navy);font-size:18px}
+.mhead .msub{color:var(--mut);font-size:13px;margin-top:3px}
+.x{background:var(--card2);border:1px solid var(--line);color:var(--mut);font-size:20px;cursor:pointer;border-radius:8px;width:34px;height:34px}
+.mbig{font-size:28px;font-weight:800}
+.sect{margin-bottom:16px}
+.sect h4{font-size:14px;color:var(--navy);margin-bottom:8px;border-right:4px solid var(--teal);padding-right:8px}
+.bar{height:8px;border-radius:5px;background:#e9eef5;min-width:80px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kv div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:600}
+.kv b{display:block;color:var(--mut);font-size:11.5px;font-weight:600;margin-bottom:3px}
+.notebox{background:#fff7e6;border:1px solid #fcd9a0;border-radius:10px;padding:10px;color:#92400e;margin-bottom:12px;font-size:13px}
+footer{color:var(--tx);text-align:center;font-size:14px;padding:18px 0 6px;border-top:1px solid var(--line);margin-top:10px;font-weight:600}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>لوحة الإيجارات والتدفقات النقدية والصكوك</h1>
+    <div class="sub">قمة الريادة (محطة شبيطة — محطة زمول) • خطوط المستقبل • التدفقات النقدية حتى ديسمبر 2028</div>
+    <div class="credits"><span>مصدر البيانات: <b>الأستاذ / محمد سعد</b></span><span>إعداد التقرير: <b>حازم حسن</b></span></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="tabs">
+    <button class="tab on" data-v="rent">الإيجارات والتدفقات</button>
+    <button class="tab" data-v="deeds">العقارات والصكوك</button>
+  </div>
+  <div class="filters" id="f-rent">
+    <label>الشركة<select id="fCo"></select></label>
+    <label>المحطة / البند<select id="fSec"></select></label>
+    <label>الحالة<select id="fSt"></select></label>
+    <label>سنة التدفقات<select id="fYr"></select></label>
+    <label>بحث<input id="fQ" placeholder="مستأجر، وحدة، ملاحظة..."></label>
+    <button class="btn" id="reset">إعادة الضبط</button>
+  </div>
+  <div class="filters hide" id="f-deeds">
+    <label>المدينة<select id="dCity"></select></label>
+    <label>نوع العقار<select id="dType"></select></label>
+    <label>بحث<input id="dQ" placeholder="رقم صك، قطعة، حي..."></label>
+    <button class="btn" id="dReset">إعادة الضبط</button>
+  </div>
+</div>
+
+<section id="v-rent">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <div class="card c8"><h3>التدفقات النقدية الشهرية</h3><div class="hint">الرقم أعلى كل عمود = إجمالي الشهر بالألف ريال • الخط = التراكمي • اضغط على شهر لعرض دفعاته</div><canvas id="chM" height="360"></canvas><div class="legend" id="lgM"></div></div>
+    <div class="card c4"><h3>التدفقات حسب المحطة / البند</h3><div class="hint">اضغط على جزء للتصفية</div><canvas id="chS" height="300"></canvas><div class="legend" id="lgS"></div></div>
+  </div>
+  <div class="grid">
+    <div class="card c7"><h3>أعلى المستأجرين في التدفقات</h3><div class="hint">اضغط على مستأجر للبحث عنه</div><canvas id="chT" height="320"></canvas></div>
+    <div class="card c5"><h3>التدفقات حسب السنة</h3><div class="hint">مقارنة الشركتين لكل سنة</div><canvas id="chY" height="340"></canvas><div class="legend" id="lgY"></div></div>
+  </div>
+  <div class="card c12" style="margin-bottom:14px">
+    <h3>جدول العقود</h3><div class="hint">اضغط على أي عقد لعرض تفاصيله وجدول دفعاته • اضغط على عنوان العمود للترتيب</div>
+    <div class="tblwrap"><table id="tbl"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+  </div>
+</section>
+
+<section id="v-deeds" class="hide">
+  <div class="kpis" id="dkpis"></div>
+  <div class="grid">
+    <div class="card c4"><h3>قيمة الصكوك حسب المدينة</h3><div class="hint">اضغط على مدينة للتصفية</div><canvas id="chC" height="330"></canvas></div>
+    <div class="card c4"><h3>توزيع الصكوك حسب الحي</h3><div class="hint">بالقيمة</div><canvas id="chD" height="300"></canvas><div class="legend" id="lgD"></div></div>
+    <div class="card c4"><h3>المساحة مقابل قيمة الصك</h3><div class="hint">كل نقطة عقار • الحجم حسب سعر المتر</div><canvas id="chP" height="310"></canvas><div class="legend" id="lgP"></div></div>
+  </div>
+  <div class="card c12" style="margin-bottom:14px"><h3>بيان العقارات</h3><div class="hint">اضغط على عنوان العمود للترتيب</div>
+    <div class="tblwrap" style="max-height:460px"><table id="dtbl"><thead></thead><tbody></tbody><tfoot></tfoot></table></div></div>
+</section>
+
+<footer>مصدر البيانات: الأستاذ / محمد سعد — إعداد التقرير: حازم حسن</footer>
+</div>
+
+<div id="tip"></div>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+const DATA = {"contracts": [{"co": "قمة الريادة", "sec": "محطة شبيطة", "ten": "رفيق", "unit": "بقالة رقم 1 (البقالة)", "annual": 250000, "tax": null, "after": null, "start": "2025-07-01", "end": "2027-06-30", "dur": "2", "pay": "3 شهور", "notes": "", "no": "", "phone": "", "flows": {"2027-01": 62500, "2027-04": 62500, "2027-07": 62500, "2027-10": 62500, "2028-01": 62500, "2028-04": 62500, "2028-07": 62500, "2028-10": 62500}}, {"co": "قمة الريادة", "sec": "محطة شبيطة", "ten": "أبو محمد", "unit": "بنشر رقم 3 (البنشر)", "annual": 80000, "tax": null, "after": null, "start": "2025-04-23", "end": "2027-04-22", "dur": "2", "pay": "6 شهور", "notes": "", "no": "", "phone": "", "flows": {"2027-04": 40000, "2027-10": 40000, "2028-04": 40000, "2028-10": 40000}}, {"co": "قمة الريادة", "sec": "محطة شبيطة", "ten": "جميل", "unit": "محل رقم 5 (بوفيه)", "annual": 40000, "tax": null, "after": null, "start": "2025-12-01", "end": "2027-11-30", "dur": "2", "pay": "3 شهور", "notes": "الدفعة مستحقة في انتظار التحصيل", "no": "", "phone": "", "flows": {"2026-12": 10000, "2027-03": 10000, "2027-06": 10000, "2027-09": 10000, "2027-12": 10000, "2028-03": 10000, "2028-06": 10000, "2028-09": 10000}}, {"co": "قمة الريادة", "sec": "محطة شبيطة", "ten": "جميل", "unit": "محل رقم 6 (ديوانية)", "annual": 40000, "tax": null, "after": null, "start": "2025-12-01", "end": "2027-11-30", "dur": "2", "pay": "3 شهور", "notes": "الدفعة مستحقة في انتظار التحصيل", "no": "", "phone": "", "flows": {"2026-12": 10000, "2027-03": 10000, "2027-06": 10000, "2027-09": 10000, "2027-12": 10000, "2028-03": 10000, "2028-06": 10000, "2028-09": 10000}}, {"co": "قمة الريادة", "sec": "محطة شبيطة", "ten": "رفيق", "unit": "محل رقم 7 (حلاق)", "annual": 30000, "tax": null, "after": null, "start": "2026-01-01", "end": "2027-12-31", "dur": "2", "pay": "3 شهور", "notes": "متاخر 2 شهر بداية من 1/10/2026", "no": "", "phone": "", "flows": {"2026-12": 7500, "2027-01": 7500, "2027-04": 7500, "2027-07": 7500, "2027-10": 7500, "2028-01": 7500, "2028-04": 7500, "2028-07": 7500, "2028-10": 7500}}, {"co": "قمة الريادة", "sec": "محطة شبيطة", "ten": "رفيق", "unit": "محل رقم 8 (كماليات)", "annual": 30000, "tax": null, "after": null, "start": "2026-01-01", "end": "2027-12-31", "dur": "2", "pay": "3 شهور", "notes": "متاخر 2 شهر بداية من 1/10/2026", "no": "", "phone": "", "flows": {"2026-12": 7500, "2027-01": 7500, "2027-04": 7500, "2027-07": 7500, "2027-10": 7500, "2028-01": 7500, "2028-04": 7500, "2028-07": 7500, "2028-10": 7500}}, {"co": "قمة الريادة", "sec": "محطة شبيطة", "ten": "حمدان", "unit": "مطعم رقم 2 (المطعم)", "annual": 175000, "tax": null, "after": null, "start": "2025-07-01", "end": "2028-06-30", "dur": "3", "pay": "3 شهور", "notes": "", "no": "", "phone": "", "flows": {"2027-01": 43750, "2027-04": 43750, "2027-07": 43750, "2027-10": 43750, "2028-01": 43750, "2028-04": 43750, "2028-07": 43750, "2028-10": 43750}}, {"co": "قمة الريادة", "sec": "محطة شبيطة", "ten": "شركة بترولى", "unit": "مظلات زمول (1,500 م²)", "annual": 750000, "tax": null, "after": null, "start": "2026-09-01", "end": "2031-08-31", "dur": "5", "pay": "6 شهور", "notes": "زيادة سنوية 5%", "no": "", "phone": "", "flows": {"2027-03": 375000, "2027-09": 393750, "2028-03": 393750, "2028-09": 413437}}, {"co": "قمة الريادة", "sec": "محطة شبيطة", "ten": "ايجار الفندق تقريبى", "unit": "ايجار الفندق تقريبى", "annual": 900000, "tax": null, "after": null, "start": null, "end": null, "dur": "", "pay": "", "notes": "ايجار الفندق تقريبى", "no": "", "phone": "", "flows": {"2026-12": 75000, "2027-01": 75000, "2027-02": 75000, "2027-03": 75000, "2027-04": 75000, "2027-05": 75000, "2027-06": 75000, "2027-07": 75000, "2027-08": 75000, "2027-09": 75000, "2027-10": 75000, "2027-11": 75000, "2027-12": 75000, "2028-01": 90000, "2028-02": 90000, "2028-03": 90000, "2028-04": 90000, "2028-05": 90000, "2028-06": 90000, "2028-07": 90000, "2028-08": 90000, "2028-09": 90000, "2028-10": 90000, "2028-11": 90000, "2028-12": 90000}}, {"co": "قمة الريادة", "sec": "محطة زمول", "ten": "رفيق", "unit": "بقالة (وحدة 11)", "annual": 200000, "tax": null, "after": null, "start": "2024-10-01", "end": "2026-09-30", "dur": "2", "pay": "3 شهور", "notes": "الدفعة مستحقة في انتظار التحصيل", "no": "", "phone": "", "flows": {"2026-12": 50000, "2027-01": 50000, "2027-04": 50000, "2027-07": 50000, "2027-10": 50000, "2028-01": 50000, "2028-04": 50000, "2028-07": 50000, "2028-10": 50000}}, {"co": "قمة الريادة", "sec": "محطة زمول", "ten": "رفيق", "unit": "مطعم (وحدة 12)", "annual": 160000, "tax": null, "after": null, "start": "2024-11-01", "end": "2026-10-31", "dur": "2", "pay": "3 شهور", "notes": "", "no": "", "phone": "", "flows": {"2027-02": 40000, "2027-05": 40000, "2027-08": 40000, "2027-11": 45000, "2028-02": 45000, "2028-05": 45000, "2028-08": 45000, "2028-11": 45000}}, {"co": "قمة الريادة", "sec": "محطة زمول", "ten": "أبو محمد", "unit": "البنشر الكبير (وحدة 30)", "annual": 45000, "tax": null, "after": null, "start": "2025-03-01", "end": "2026-02-28", "dur": "1", "pay": "3 شهور", "notes": "", "no": "", "phone": "", "flows": {"2027-03": 11250, "2027-06": 11250, "2027-09": 11250, "2027-12": 11250, "2028-03": 12500, "2028-06": 12500, "2028-09": 12500, "2028-12": 12500}}, {"co": "قمة الريادة", "sec": "محطة زمول", "ten": "أبو حسن الحريري", "unit": "ورشة صغيرة 4 ) الميكانيكي  فتحات (21-22-23-24)", "annual": 60000, "tax": null, "after": null, "start": "2026-11-01", "end": "2028-10-31", "dur": "2", "pay": "6 شهور", "notes": "", "no": "", "phone": "", "flows": {"2027-05": 30000, "2027-11": 30000, "2028-05": 30000, "2028-11": 35000}}, {"co": "قمة الريادة", "sec": "محطة زمول", "ten": "أبو حسن الحريري", "unit": "ورشة صغيرة فتحة واحدة (زينة، وحدة 11)", "annual": 15000, "tax": null, "after": null, "start": "2027-01-01", "end": "2026-12-31", "dur": "1", "pay": "3 شهور", "notes": "تم تحصيل الدفعة الاولي من بداية 1/1/2027 في انتظار صياغة العقد", "no": "", "phone": "", "flows": {"2027-04": 3750, "2027-07": 3750, "2027-10": 3750, "2028-01": 3750, "2028-04": 3750, "2028-07": 3750, "2028-10": 3750}}, {"co": "قمة الريادة", "sec": "محطة زمول", "ten": "محمد", "unit": "محل جوالات (وحدة 10)", "annual": 12000, "tax": null, "after": null, "start": "2026-09-15", "end": "2027-09-14", "dur": "1", "pay": "6 شهور", "notes": "", "no": "", "phone": "", "flows": {"2027-04": 6000}}, {"co": "قمة الريادة", "sec": "محطة زمول", "ten": "ظافر الهاجري", "unit": "محل مخلص جمركي (وحدة 16)", "annual": 20000, "tax": null, "after": null, "start": "2026-10-15", "end": "2027-10-14", "dur": "1", "pay": "6 شهور", "notes": "", "no": "", "phone": "", "flows": {"2027-04": 10000, "2027-10": 12500, "2028-04": 12500, "2028-11": 12500}}, {"co": "قمة الريادة", "sec": "محطة زمول", "ten": "أبو حسن الحريري", "unit": "محل بوفية (وحدة 14)", "annual": 20000, "tax": null, "after": null, "start": "2026-11-15", "end": "2027-11-14", "dur": "1", "pay": "6 شهور", "notes": "", "no": "", "phone": "", "flows": {"2027-05": 10000, "2027-11": 12500, "2028-05": 12500, "2028-12": 12500}}, {"co": "قمة الريادة", "sec": "محطة زمول", "ten": "شركة بترولى", "unit": "مظلات شبيطة (580 م²)", "annual": 750000, "tax": null, "after": null, "start": "2026-09-01", "end": "2031-08-31", "dur": "5", "pay": "6 شهور", "notes": "زيادة سنوية 5%", "no": "", "phone": "", "flows": {"2027-03": 375000, "2027-09": 375000}}, {"co": "قمة الريادة", "sec": "محطة زمول", "ten": "محمد المنهالي", "unit": "محطة التحلية", "annual": 160000, "tax": null, "after": null, "start": "2027-01-01", "end": "2029-01-01", "dur": "3", "pay": "3 شهور", "notes": "", "no": "", "phone": "", "flows": {"2027-01": 40000, "2027-04": 40000, "2027-07": 40000, "2027-10": 40000, "2028-01": 40000, "2028-04": 40000, "2028-07": 40000, "2028-11": 40000}}, {"co": "خطوط المستقبل", "sec": "شركة خطوط المستقبل", "ten": "شركة سالكو للصناعات", "unit": "قطعة رقم (19) السلي", "annual": 100000, "tax": 15000, "after": 115000, "start": "2026-07-20", "end": "2027-01-19", "dur": "6 شهور", "pay": "6 شهور", "notes": "يتم انهاء العقود واجلاء الموقع | مدة العقد والقيمة 6 شهور فقط (علما بأن القيمة الإيجارية السنوية 230,000)", "no": "20845697814", "phone": "0564414821", "flows": {}}, {"co": "خطوط المستقبل", "sec": "شركة خطوط المستقبل", "ten": "شركة الوسيلة الذهبية", "unit": "قطعة رقم (18) السلي", "annual": 190000, "tax": 28500, "after": 218500, "start": "2026-01-25", "end": "2027-01-24", "dur": "سنة 1", "pay": "6 شهور", "notes": "يتم انهاء العقود واجلاء الموقع", "no": "20650031475", "phone": "0557580675", "flows": {}}, {"co": "خطوط المستقبل", "sec": "شركة خطوط المستقبل", "ten": "وكالة الاعلام", "unit": "مستودع رقم (4)", "annual": 150000, "tax": 22500, "after": 172500, "start": "2026-03-15", "end": "2027-03-14", "dur": "سنة 1", "pay": "6 شهور", "notes": "الدفعات مسددة حتي تاريخ نهاية العقد", "no": "20284352136", "phone": "0544458041", "flows": {"2027-03": 50000, "2027-09": 50000, "2028-03": 60000, "2028-09": 60000}}, {"co": "خطوط المستقبل", "sec": "شركة خطوط المستقبل", "ten": "شركة بيست تيكنولوجي", "unit": "مستودع رقم (2)", "annual": 150000, "tax": 22500, "after": 172500, "start": "2026-05-01", "end": "2027-04-30", "dur": "سنة 1", "pay": "6 شهور", "notes": "الدفعات مسددة حتي تاريخ نهاية العقد", "no": "20529503569", "phone": "0545467924", "flows": {"2027-05": 50000, "2027-11": 50000, "2028-05": 60000, "2028-11": 60000}}, {"co": "خطوط المستقبل", "sec": "شركة خطوط المستقبل", "ten": "مؤسسة رواحل القصواء", "unit": "مستودع رقم (3)", "annual": 150000, "tax": 22500, "after": 172500, "start": "2026-05-01", "end": "2027-04-30", "dur": "سنة 1", "pay": "6 شهور", "notes": "تم سداد 30,000  من قيمة الدفعة | متبقي  45000 مبلغ  غير شامل الضريبة", "no": "20625356560", "phone": "0534444268", "flows": {"2026-12": 45000, "2027-05": 50000, "2027-11": 50000, "2028-05": 60000, "2028-11": 60000}}, {"co": "خطوط المستقبل", "sec": "شركة خطوط المستقبل", "ten": "شركة برد الهواء للتجارة", "unit": "مستودع رقم (1)", "annual": 150000, "tax": 22500, "after": 172500, "start": "2026-07-01", "end": "2026-06-30", "dur": "سنة 1", "pay": "6 شهور", "notes": "عند التحصيل الدفعة المستحقة   تكون الدفعات مسددة  حتي تاريخ نهاية العقد | مستحق التحصيل في 31/12/2026", "no": "20375815624", "phone": "0500954196", "flows": {"2026-12": 50000, "2027-07": 50000, "2028-01": 50000, "2028-06": 60000, "2028-12": 60000}}, {"co": "خطوط المستقبل", "sec": "شركة خطوط المستقبل", "ten": "عمارة الجبيل", "unit": "عمارة", "annual": null, "tax": null, "after": null, "start": null, "end": null, "dur": "1", "pay": "شهري", "notes": "", "no": "", "phone": "", "flows": {"2027-01": 10000, "2027-02": 10000, "2027-03": 10000, "2027-04": 10000, "2027-05": 10000, "2027-06": 10000, "2027-07": 10000, "2027-08": 10000, "2027-09": 10000, "2027-10": 10000, "2027-11": 10000, "2027-12": 10000, "2028-01": 10000, "2028-02": 10000, "2028-03": 10000, "2028-04": 10000, "2028-05": 10000, "2028-06": 10000, "2028-07": 10000, "2028-08": 10000, "2028-09": 10000, "2028-10": 10000, "2028-11": 10000, "2028-12": 10000}}, {"co": "خطوط المستقبل", "sec": "جاري الشركاء (ليست باسم الشركة)", "ten": "خالد محمد عبد المحسن الدخيل", "unit": "ملحق مبنى النسيم تويوتا القديم", "annual": 25000, "tax": 0, "after": 25000, "start": "2026-07-14", "end": "2027-07-13", "dur": "سنة 1", "pay": "6 شهور", "notes": "تستحق الدفعة القادمة في 13/1/2027 - تكون الدفعات مسددة  حتي تاريخ نهاية العقد | بدون ضريبة في الجدول", "no": "10745639843", "phone": "0502437095", "flows": {"2027-01": 12500, "2027-07": 12500, "2028-01": 12500, "2028-07": 12500}}, {"co": "خطوط المستقبل", "sec": "جاري الشركاء (ليست باسم الشركة)", "ten": "حمزة عيسى آل حمد", "unit": "الدور الأرضي - مبنى النسيم تويوتا القديم", "annual": 45000, "tax": 0, "after": 45000, "start": "2026-08-12", "end": "2027-08-11", "dur": "سنة 1", "pay": "3 شهور", "notes": "تستحق الدفعة القادمة في 11/2/2027 | بدون ضريبة في الجدول", "no": "10603913415", "phone": "0506251298", "flows": {"2027-02": 11250, "2027-05": 11250, "2027-08": 11250, "2027-11": 11250, "2028-02": 11250, "2028-05": 11250, "2028-08": 11250, "2028-11": 11250}}, {"co": "خطوط المستقبل", "sec": "جاري الشركاء (ليست باسم الشركة)", "ten": "أسامة خلف", "unit": "الدور الأول - مبنى النسيم تويوتا القديم", "annual": 35000, "tax": 0, "after": 35000, "start": "2026-10-12", "end": "2027-10-11", "dur": "سنة 1", "pay": "6 شهور", "notes": "تستحق الدفعة القادمة في 12/4/2027 - تكون الدفعات مسددة  حتي تاريخ نهاية العقد | بدون ضريبة في الجدول", "no": "10993039146", "phone": "0505488964", "flows": {"2027-04": 17500, "2027-10": 17500, "2028-04": 17500, "2028-10": 17500}}], "deeds": [{"date": "2025-01-30", "type": "قطعة ارض", "deed": "960002942053", "plot": "", "plan": "4/1201", "area": 375.19, "value": 343898.1, "dist": "البدرية", "city": "الهفوف - الاحساء"}, {"date": "2025-01-30", "type": "قطعة ارض", "deed": "560002942047", "plot": "ج", "plan": "4/1201", "area": 375.18, "value": 343898.1, "dist": "البدرية", "city": "الهفوف - الاحساء"}, {"date": "2025-01-30", "type": "قطعة ارض", "deed": "460002941925", "plot": "ج", "plan": "4/1201", "area": 375.16, "value": 343898.1, "dist": "البدرية", "city": "الهفوف - الاحساء"}, {"date": "2025-01-30", "type": "قطعة ارض", "deed": "560002941926", "plot": "ج", "plan": "4/1201", "area": 375.18, "value": 343898.1, "dist": "البدرية", "city": "الهفوف - الاحساء"}, {"date": "2025-01-30", "type": "قطعة ارض", "deed": "360002941923", "plot": "ج", "plan": "4/1201", "area": 375.15, "value": 343898.1, "dist": "البدرية", "city": "الهفوف - الاحساء"}, {"date": "2025-01-30", "type": "قطعة ارض", "deed": "660002942081", "plot": "ج/", "plan": "4/1201", "area": 375.17, "value": 343898.1, "dist": "البدرية", "city": "الهفوف - الاحساء"}, {"date": "2025-04-07", "type": "قطعة ارض", "deed": "660002854035", "plot": "389 د", "plan": "4/1201", "area": 2812.59, "value": 3337489.61, "dist": "البدرية", "city": "الاحساء"}, {"date": "2025-08-26", "type": "عمارة الجبيل", "deed": "360002655052", "plot": "34", "plan": "238", "area": 350, "value": 270000, "dist": "الضباب", "city": "الجبيل"}, {"date": "2024-07-18", "type": "قطعة ارض", "deed": "211507013781", "plot": "987/1", "plan": "1588", "area": 450, "value": 270000, "dist": "غياضة", "city": "الخرج"}, {"date": "2024-07-18", "type": "قطعة ارض", "deed": "411507013782", "plot": "988/990", "plan": "1588", "area": 450, "value": 270000, "dist": "غياضة", "city": "الخرج"}, {"date": "2024-07-18", "type": "قطعة ارض", "deed": "411512010886", "plot": "986/1", "plan": "1588", "area": 450, "value": 270000, "dist": "غياضة", "city": "الخرج"}, {"date": "2024-07-18", "type": "قطعة ارض", "deed": "911507013780", "plot": "988/1", "plan": "1588", "area": 450, "value": 270000, "dist": "غياضة", "city": "الخرج"}, {"date": "2024-09-05", "type": "قطعة ارض", "deed": "497002000540", "plot": "992/994", "plan": "1588", "area": 450, "value": 270000, "dist": "غياضة", "city": "الخرج"}, {"date": "2024-09-05", "type": "قطعة ارض", "deed": "997002000539", "plot": "996/994", "plan": "1588", "area": 450, "value": 975000, "dist": "غياضة", "city": "الخرج"}, {"date": "2024-09-10", "type": "قطعة ارض", "deed": "460001455284", "plot": "995/993", "plan": "1588", "area": 450, "value": 270000, "dist": "غياضة", "city": "الخرج"}, {"date": "2024-09-10", "type": "قطعة ارض", "deed": "960001455285", "plot": "992 / 990", "plan": "1588", "area": 450, "value": 270000, "dist": "غياضة", "city": "الخرج"}, {"date": "2024-09-10", "type": "قطعة ارض", "deed": "960001455555", "plot": "997/995", "plan": "1588", "area": 450, "value": 270000, "dist": "غياضة", "city": "الخرج"}, {"date": "2024-07-18", "type": "قطعة ارض", "deed": "211514009812", "plot": "989/1", "plan": "1588", "area": 450, "value": 3835000, "dist": "غياضة", "city": "الخرج"}, {"date": "2024-09-17", "type": "ارض إسطنبول", "deed": "9340670220400000", "plot": "21", "plan": "2785", "area": 1050, "value": 270000, "dist": "الفيحاء", "city": "الرياض"}, {"date": "2024-09-09", "type": "ارض هجر", "deed": "794041008416", "plot": "387", "plan": "4/640", "area": 811.85, "value": 2050000, "dist": "هجر", "city": "الاحساء"}], "months": ["2026-12", "2027-01", "2027-02", "2027-03", "2027-04", "2027-05", "2027-06", "2027-07", "2027-08", "2027-09", "2027-10", "2027-11", "2027-12", "2028-01", "2028-02", "2028-03", "2028-04", "2028-05", "2028-06", "2028-07", "2028-08", "2028-09", "2028-10", "2028-11", "2028-12"]};
+const TODAY = '2026-12-08';
+const CUR = TODAY.slice(0,7);
+const COC = {'قمة الريادة':'#0d9488','خطوط المستقبل':'#d97706'};
+const PAL = ['#0d9488','#d97706','#7c3aed','#e11d48','#2563eb','#059669','#db2777','#ca8a04','#0891b2','#9333ea'];
+const TXC='#1e293b',MUTC='#64748b',GRIDC='#e2e8f0',CUMC='#7c3aed';
+const MN = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const fmt = n => n==null||n===''?'—':Math.round(n).toLocaleString('en-US');
+const fmt2 = n => n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:2});
+const cmp = n => { const a=Math.abs(n); return a>=1e6?(n/1e6).toFixed(2).replace(/\.?0+$/,'')+' م':a>=1e3?(Math.round(n/100)/10).toString().replace(/\.0$/,'')+' ألف':fmt(n); };
+const pct = (a,b) => b?(a/b*100).toFixed(1)+'%':'—';
+const mLabel = m => MN[+m.slice(5)-1]+' '+m.slice(0,4);
+const mShort = m => MN[+m.slice(5)-1]+' '+m.slice(2,4);
+const sum = a => a.reduce((x,y)=>x+(y||0),0);
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+const uniq=a=>[...new Set(a)].filter(Boolean);
+const FONT='"Segoe UI",Tahoma,Arial';
+
+// ---------- status ----------
+const ST = {'متأخر':'#e11d48','مستحق التحصيل':'#d97706','إنهاء وإجلاء':'#64748b','مسدد':'#059669','منتظم':'#2563eb'};
+function status(c){const n=c.notes;
+  if(/متاخر|متأخر/.test(n)) return 'متأخر';
+  if(/انهاء|إنهاء/.test(n)) return 'إنهاء وإجلاء';
+  if(/انتظار التحصيل|مستحق التحصيل|متبقي/.test(n)) return 'مستحق التحصيل';
+  if(/مسدد|تستحق الدفعة القادمة/.test(n)) return 'مسدد';
+  return 'منتظم';}
+DATA.contracts.forEach((c,i)=>{c.id=i;c.st=status(c);c.total=sum(Object.values(c.flows));
+  const nx=Object.keys(c.flows).sort().find(m=>m>=CUR); c.next=nx||null; c.nextAmt=nx?c.flows[nx]:null;});
+const tag=s=>`<span class="tag" style="color:${ST[s]};background:${ST[s]}18;border:1px solid ${ST[s]}55">${s}</span>`;
+
+// ---------- filters ----------
+function opts(el,arr,all){el.innerHTML=`<option value="">${all}</option>`+arr.map(v=>`<option>${esc(v)}</option>`).join('');}
+opts($('fCo'),uniq(DATA.contracts.map(c=>c.co)),'كل الشركات');
+opts($('fSt'),Object.keys(ST),'كل الحالات');
+opts($('fYr'),uniq(DATA.months.map(m=>m.slice(0,4))),'كل السنوات');
+function secOpts(){const co=$('fCo').value,cur=$('fSec').value;opts($('fSec'),uniq(DATA.contracts.filter(c=>!co||c.co===co).map(c=>c.sec)),'كل المحطات / البنود');
+  if([...$('fSec').options].some(o=>o.value===cur))$('fSec').value=cur;}
+secOpts();
+['fCo','fSec','fSt','fYr'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='fCo')secOpts();render();}));
+$('fQ').addEventListener('input',render);
+$('reset').onclick=()=>{['fCo','fSec','fSt','fYr','fQ'].forEach(id=>$(id).value='');secOpts();render();};
+function filtered(){const co=$('fCo').value,sec=$('fSec').value,st=$('fSt').value,q=$('fQ').value.trim();
+  return DATA.contracts.filter(c=>(!co||c.co===co)&&(!sec||c.sec===sec)&&(!st||c.st===st)&&(!q||[c.ten,c.unit,c.notes,c.sec,c.no].join(' ').includes(q)));}
+const yr=()=>$('fYr').value;
+const monthsSel=()=>DATA.months.filter(m=>!yr()||m.startsWith(yr()));
+const flowsIn=(c,ms)=>sum(ms.map(m=>c.flows[m]));
+
+// ---------- canvas helpers ----------
+const tip=$('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;
+  let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px';}
+function hideTip(){tip.style.display='none';}
+function setup(cv){const dpr=devicePixelRatio||1,w=cv.clientWidth;if(!cv.dataset.h)cv.dataset.h=cv.getAttribute('height');const h=+cv.dataset.h;
+  cv.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+  x.font=`12px ${FONT}`;x.direction='rtl';return {x,w,h};}
+function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));const n=v/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p;}
+function bindHover(cv,hit,onClick){cv.onmousemove=e=>{const r=cv.getBoundingClientRect();const h=hit(e.clientX-r.left,e.clientY-r.top);
+  if(h){showTip(e,h.html);cv.style.cursor=onClick?'pointer':'default';}else{hideTip();cv.style.cursor='default';}};
+  cv.onmouseleave=hideTip;cv.onclick=onClick?e=>{const r=cv.getBoundingClientRect();const h=hit(e.clientX-r.left,e.clientY-r.top);if(h)onClick(h);}:null;}
+function roundRect(x,a,b,w,h,r){r=Math.max(0,Math.min(r,Math.abs(w)/2,Math.abs(h)/2));x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+function legend(el,items){el.innerHTML=items.map(([c,t])=>`<span><i style="background:${c}"></i>${esc(t)}</span>`).join('');}
+function vText(x,t,cx,y,color,bold){x.save();x.translate(cx,y);x.rotate(-Math.PI/2);x.textAlign='left';x.font=`${bold?'bold ':''}11.5px ${FONT}`;x.strokeStyle='#fff';x.lineWidth=4;x.lineJoin='round';x.strokeText(t,0,4);x.fillStyle=color;x.fillText(t,0,4);x.lineWidth=1;x.restore();}
+
+// ---------- monthly chart (left -> right) ----------
+function chartMonthly(list){
+  const cv=$('chM'),{x,w,h}=setup(cv);const ms=monthsSel();const cos=Object.keys(COC);
+  const data=ms.map(m=>{const o={m};cos.forEach(co=>o[co]=sum(list.filter(c=>c.co===co).map(c=>c.flows[m])));o.t=sum(cos.map(co=>o[co]));return o;});
+  let cum=0;data.forEach(d=>{cum+=d.t;d.cum=cum;});
+  const L=62,R=62,T=20,B=58,pw=w-L-R,ph=h-T-B;
+  const mx0=Math.max(1,...data.map(d=>d.t));const mx=niceMax(mx0*1.22);const mc=niceMax(Math.max(1,cum)*1.05);
+  x.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=T+ph-ph*i/4;x.strokeStyle=GRIDC;x.beginPath();x.moveTo(L,y);x.lineTo(w-R,y);x.stroke();
+    x.fillStyle=MUTC;x.textAlign='right';x.fillText(cmp(mx*i/4),L-8,y+4);x.textAlign='left';x.fillStyle=CUMC;x.fillText(cmp(mc*i/4),w-R+8,y+4);}
+  const bw=pw/data.length;const bwid=Math.max(4,Math.min(46,bw*.64));const hits=[];
+  data.forEach((d,i)=>{const cx=L+bw*(i+.5);let y0=T+ph;
+    cos.forEach(co=>{const bh=ph*d[co]/mx;if(bh>0){x.fillStyle=COC[co];roundRect(x,cx-bwid/2,y0-bh,bwid,bh,3);x.fill();}y0-=bh;});
+    if(d.t>0){const lab=Math.round(d.t/1000).toLocaleString('en-US');x.font=`bold 11.5px ${FONT}`;if(x.measureText(lab).width<=bw-2){x.textAlign='center';x.strokeStyle='#fff';x.lineWidth=4;x.lineJoin='round';x.strokeText(lab,cx,y0-6);x.fillStyle=TXC;x.fillText(lab,cx,y0-6);x.lineWidth=1;}else vText(x,lab,cx,y0-6,TXC,true);x.font=`12px ${FONT}`;}
+    hits.push({x0:cx-bw/2,x1:cx+bw/2,d});
+    x.save();x.fillStyle=TXC;x.translate(cx,T+ph+10);x.rotate(-Math.PI/4);x.textAlign='right';x.font=`11.5px ${FONT}`;x.fillText(mShort(d.m),0,4);x.restore();});
+  // cumulative line
+  x.strokeStyle=CUMC+'99';x.lineWidth=2;x.setLineDash([6,4]);x.beginPath();
+  data.forEach((d,i)=>{const cx=L+bw*(i+.5),y=T+ph-ph*d.cum/mc;i?x.lineTo(cx,y):x.moveTo(cx,y);});x.stroke();x.setLineDash([]);x.lineWidth=1;
+  data.forEach((d,i)=>{const cx=L+bw*(i+.5),y=T+ph-ph*d.cum/mc;x.fillStyle='#fff';x.strokeStyle=CUMC;x.lineWidth=2;x.beginPath();x.arc(cx,y,3.2,0,7);x.fill();x.stroke();x.lineWidth=1;});
+  if(data.length){const d=data[data.length-1],cx=L+bw*(data.length-.5),y=T+ph-ph*d.cum/mc;x.font=`bold 12px ${FONT}`;x.fillStyle=CUMC;x.textAlign='right';x.fillText('التراكمي '+cmp(d.cum),cx-6,y-10);}
+  x.font=`12px ${FONT}`;
+  legend($('lgM'),[...cos.map(c=>[COC[c],c]),[CUMC,'التراكمي (المحور الأيمن)']]);
+  bindHover(cv,(px,py)=>{const hh=hits.find(k=>px>=k.x0&&px<k.x1&&py>T-10&&py<T+ph+B);if(!hh)return null;const d=hh.d;
+    return {d,html:`<b>${mLabel(d.m)}</b><br>${cos.map(c=>`<span style="color:${COC[c]}">●</span> ${c}: <b>${fmt(d[c])}</b>`).join('<br>')}<br>إجمالي الشهر: <b>${fmt(d.t)}</b><br><span style="color:${CUMC}">التراكمي: <b>${fmt(d.cum)}</b></span>`};},
+    h=>openMonth(h.d.m,list));
+}
+// fix: cumulative axis should be on the left visually? keep amounts left, cumulative right
+// ---------- donut ----------
+function donut(cvId,lgId,items,onClick,centerLbl){
+  const cv=$(cvId),{x,w,h}=setup(cv);const tot=sum(items.map(i=>i.v));const cx=w/2,cy=h/2,r=Math.min(w,h)/2-10,ri=r*.58;
+  let a=-Math.PI/2;const segs=[];
+  items.forEach((it,i)=>{const da=tot?it.v/tot*Math.PI*2:0;const col=it.c||PAL[i%PAL.length];x.beginPath();x.arc(cx,cy,r,a,a+da);x.arc(cx,cy,ri,a+da,a,true);x.closePath();
+    x.fillStyle=col;x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();segs.push({a0:a,a1:a+da,it});
+    if(tot&&it.v/tot>=.05){const am=a+da/2,rr=(r+ri)/2;x.fillStyle='#fff';x.font=`bold 12.5px ${FONT}`;x.textAlign='center';x.direction='ltr';x.fillText(Math.round(it.v/tot*100)+'%',cx+Math.cos(am)*rr,cy+Math.sin(am)*rr+4);x.direction='rtl';}
+    a+=da;});
+  x.textAlign='center';x.fillStyle=TXC;x.font=`bold 21px ${FONT}`;x.fillText(cmp(tot),cx,cy+4);x.font=`12px ${FONT}`;x.fillStyle=MUTC;x.fillText(centerLbl,cx,cy+24);
+  legend($(lgId),items.map((it,i)=>[it.c||PAL[i%PAL.length],`${it.k}: ${cmp(it.v)} (${tot?Math.round(it.v/tot*100):0}%)`]));
+  bindHover(cv,(px,py)=>{const dx=px-cx,dy=py-cy,d=Math.hypot(dx,dy);if(d<ri||d>r)return null;let an=Math.atan2(dy,dx);if(an<-Math.PI/2)an+=Math.PI*2;
+    const s=segs.find(s=>an>=s.a0&&an<s.a1);if(!s)return null;return {it:s.it,html:`<b>${esc(s.it.k)}</b><br>${fmt(s.it.v)} (${pct(s.it.v,tot)})${s.it.extra||''}`};},onClick?h=>onClick(h.it):null);
+}
+// ---------- horizontal bars (left -> right) ----------
+function hbars(cvId,items,onClick,valLbl){
+  const cv=$(cvId);cv.dataset.h=Math.max(200,items.length*32+16);const {x,w,h}=setup(cv);
+  const lw=Math.min(190,w*.34),T=8,bh=32,vw=80;const mx=Math.max(1,...items.map(i=>i.v));const hits=[];
+  items.forEach((it,i)=>{const y=T+i*bh;const bw=(w-lw-vw-10)*it.v/mx;
+    x.fillStyle=TXC;x.textAlign='right';x.font=`12.5px ${FONT}`;let lab=it.k;while(x.measureText(lab).width>lw-14&&lab.length>3)lab=lab.slice(0,-2);if(lab!==it.k)lab+='…';x.fillText(lab,lw-8,y+20);
+    x.fillStyle=it.c||PAL[i%PAL.length];roundRect(x,lw,y+7,Math.max(bw,2),bh-14,4);x.fill();
+    x.fillStyle=TXC;x.font=`bold 12px ${FONT}`;x.textAlign='left';x.fillText(cmp(it.v),lw+Math.max(bw,2)+6,y+20);hits.push({y0:y,y1:y+bh,it});});
+  bindHover(cv,(px,py)=>{const hh=hits.find(k=>py>=k.y0&&py<k.y1);return hh?{it:hh.it,html:`<b>${esc(hh.it.k)}</b><br>${valLbl}: <b>${fmt(hh.it.v)}</b>${hh.it.extra||''}`}:null;},onClick?h=>onClick(h.it):null);
+}
+
+// ---------- vertical columns (cities) ----------
+function colChart(cvId,items,onClick){
+  const cv=$(cvId),{x,w,h}=setup(cv);const L=10,R=10,T=34,B=72,pw=w-L-R,ph=h-T-B;
+  const mx=Math.max(1,...items.map(i=>i.v));const gw=pw/Math.max(items.length,1);const bw=Math.min(78,gw*.62);const hits=[];
+  x.strokeStyle=GRIDC;x.beginPath();x.moveTo(L,T+ph);x.lineTo(w-R,T+ph);x.stroke();
+  items.forEach((it,i)=>{const cx=L+gw*(i+.5),bh=Math.max(ph*it.v/mx,4),y=T+ph-bh;
+    const g=x.createLinearGradient(0,y,0,T+ph);g.addColorStop(0,it.c);g.addColorStop(1,it.c+'99');
+    x.fillStyle=g;roundRect(x,cx-bw/2,y,bw,bh,8);x.fill();
+    x.fillStyle=TXC;x.textAlign='center';x.font=`bold 15px ${FONT}`;x.fillText(cmp(it.v),cx,y-10);
+    x.font=`bold 13.5px ${FONT}`;x.fillText(it.k,cx,T+ph+20);
+    x.font=`12px ${FONT}`;x.fillStyle=MUTC;x.fillText(it.n+' عقار',cx,T+ph+39);x.fillText(it.a,cx,T+ph+56);
+    hits.push({x0:cx-gw/2,x1:cx+gw/2,it});});
+  bindHover(cv,(px)=>{const hh=hits.find(k=>px>=k.x0&&px<k.x1);return hh?{it:hh.it,html:`<b>${esc(hh.it.k)}</b><br>قيمة الصكوك: <b>${fmt(hh.it.v)}</b>${hh.it.extra||''}`}:null;},onClick?h=>onClick(h.it):null);
+}
+// ---------- yearly grouped (left -> right) ----------
+function chartYear(list){
+  const cv=$('chY'),{x,w,h}=setup(cv);const yrs=uniq(DATA.months.map(m=>m.slice(0,4)));const cos=Object.keys(COC);
+  const data=yrs.map(y=>{const ms=DATA.months.filter(m=>m.startsWith(y));const o={y};cos.forEach(co=>o[co]=sum(list.filter(c=>c.co===co).map(c=>flowsIn(c,ms))));o.t=sum(cos.map(c=>o[c]));return o;});
+  const L=58,R=10,T=40,B=34,pw=w-L-R,ph=h-T-B;const mx=niceMax(Math.max(1,...data.flatMap(d=>cos.map(c=>d[c])))*1.1);
+  for(let i=0;i<=4;i++){const y=T+ph-ph*i/4;x.strokeStyle=GRIDC;x.beginPath();x.moveTo(L,y);x.lineTo(w-R,y);x.stroke();x.fillStyle=MUTC;x.textAlign='right';x.fillText(cmp(mx*i/4),L-8,y+4);}
+  const gw=pw/data.length,bw=Math.min(52,gw*.32);const hits=[];
+  data.forEach((d,i)=>{const gx=L+gw*(i+.5);x.fillStyle=TXC;x.textAlign='center';x.font=`bold 13px ${FONT}`;x.fillText(d.y,gx,T+ph+20);
+    x.font=`11.5px ${FONT}`;x.fillStyle=MUTC;x.fillText('الإجمالي '+cmp(d.t),gx,T-24);
+    cos.forEach((co,j)=>{const bx=j===0?gx-bw-3:gx+3,bh=ph*d[co]/mx;x.fillStyle=COC[co];roundRect(x,bx,T+ph-bh,bw,Math.max(bh,0.1),4);x.fill();
+      x.fillStyle=TXC;x.font=`bold 12px ${FONT}`;x.fillText(cmp(d[co]),bx+bw/2,T+ph-bh-6);hits.push({x0:bx,x1:bx+bw,d,co});});});
+  x.font=`12px ${FONT}`;legend($('lgY'),cos.map(c=>[COC[c],c]));
+  bindHover(cv,(px)=>{const hh=hits.find(k=>px>=k.x0&&px<=k.x1);return hh?{html:`<b>${hh.d.y} — ${hh.co}</b><br>${fmt(hh.d[hh.co])}<br>إجمالي السنة: <b>${fmt(hh.d.t)}</b>`}:null;});
+}
+
+// ---------- modal / breakdown ----------
+function modal(title,sub,body){$('mbox').innerHTML=`<div class="mhead"><div><h3>${title}</h3><div class="msub">${sub||''}</div></div><button class="x" onclick="closeM()">×</button></div>${body}`;$('modal').classList.add('on');}
+function closeM(){$('modal').classList.remove('on');hideTip();}
+$('modal').onclick=e=>{if(e.target.id==='modal')closeM();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM();});
+// section: {t, cols:[..], rows:[[...]], foot:[..], share:{col,total,color}, click:[fnStr]}
+function sect(s){s={...s,share:null};
+  const shareTh=s.share?'<th>النسبة</th>':'';
+  const rows=s.rows.map((r,i)=>{const v=s.share?r[s.share.col]:0;const p=s.share&&s.share.total?v/s.share.total:0;
+    const col=(s.colors&&s.colors[i])||(s.share&&s.share.color)||'#0d9488';
+    return `<tr${s.click?` class="click" onclick="${s.click[i]}"`:''}>${r.map((c,j)=>`<td class="${typeof c==='number'?'num':''}">${typeof c==='number'?fmt(c):c}</td>`).join('')}${s.share?`<td><div style="display:flex;align-items:center;gap:8px"><div class="bar"><i style="width:${(p*100).toFixed(1)}%;background:${col}"></i></div><span class="num">${(p*100).toFixed(1)}%</span></div></td>`:''}</tr>`;}).join('');
+  const foot=s.foot?`<tfoot><tr>${s.foot.map(c=>`<td class="num">${typeof c==='number'?fmt(c):c}</td>`).join('')}${s.share?'<td>100%</td>':''}</tr></tfoot>`:'';
+  return `<div class="sect"><h4>${s.t}</h4><div class="tblwrap" style="max-height:340px"><table><thead><tr>${s.cols.map(c=>`<th>${c}</th>`).join('')}${shareTh}</tr></thead><tbody>${rows}</tbody>${foot}</table></div></div>`;}
+function groupBy(list,key,fn){return uniq(list.map(c=>typeof key==='function'?key(c):c[key])).map(k=>{const g=list.filter(c=>(typeof key==='function'?key(c):c[key])===k);return [k,g,fn(g)];});}
+function openMonth(m,list){
+  const rows=list.filter(c=>c.flows[m]).sort((a,b)=>b.flows[m]-a.flows[m]);const tot=sum(rows.map(c=>c.flows[m]));
+  modal(`دفعات ${mLabel(m)}`,`${rows.length} دفعة • الإجمالي <b>${fmt(tot)}</b>`,
+    sect({t:'حسب الشركة',cols:['الشركة','عدد الدفعات','المبلغ'],rows:groupBy(rows,'co',g=>sum(g.map(c=>c.flows[m]))).map(([k,g,v])=>[`<span class="co" style="background:${COC[k]}"></span>${k}`,g.length,v]),share:{col:2,total:tot},colors:groupBy(rows,'co',()=>0).map(([k])=>COC[k]),foot:['الإجمالي',rows.length,tot]})+
+    sect({t:'تفاصيل الدفعات',cols:['الشركة','المحطة / البند','المستأجر','الوحدة','المبلغ','الحالة'],rows:rows.map(c=>[`<span class="co" style="background:${COC[c.co]}"></span>${c.co}`,esc(c.sec),esc(c.ten),esc(c.unit),c.flows[m],tag(c.st)]),click:rows.map(c=>`openC(${c.id})`),share:{col:4,total:tot},foot:['الإجمالي','','','',tot,'']}));
+}
+function openC(id){
+  const c=DATA.contracts[id];const ms=Object.keys(c.flows).sort();
+  modal(`${esc(c.ten)} — ${esc(c.unit)}`,`<span class="co" style="background:${COC[c.co]}"></span>${c.co} • ${esc(c.sec)}`,
+  `<div class="kv">
+   <div><b>${c.co==='خطوط المستقبل'?'المبلغ قبل الضريبة':'قيمة الإيجار السنوي'}</b>${fmt(c.annual)}</div>
+   ${c.co==='خطوط المستقبل'?`<div><b>الضريبة</b>${fmt(c.tax)}</div><div><b>المبلغ بعد الضريبة</b>${fmt(c.after)}</div>`:''}
+   <div><b>بداية العقد</b>${c.start||'—'}</div><div><b>نهاية العقد</b>${c.end||'—'}</div><div><b>المدة</b>${esc(c.dur)||'—'}</div>
+   <div><b>نوع الدفعة</b>${esc(c.pay)||'—'}</div><div><b>الحالة</b>${tag(c.st)}</div><div><b>إجمالي التدفقات حتى 2028</b>${fmt(c.total)}</div>
+   ${c.no?`<div><b>رقم العقد</b>${esc(c.no)}</div>`:''}${c.phone?`<div><b>الجوال</b>${esc(c.phone)}</div>`:''}</div>
+  ${c.notes?`<div class="notebox">${esc(c.notes)}</div>`:''}
+  <div class="sect"><h4>جدول الدفعات (${ms.length})</h4>${ms.length?`<canvas id="chC1" height="220"></canvas>`:'<div class="msub">لا توجد دفعات مجدولة في الملف</div>'}</div>
+  ${ms.length?sect({t:'الدفعات حسب السنة',cols:['السنة','عدد الدفعات','المبلغ'],rows:uniq(ms.map(m=>m.slice(0,4))).map(y=>{const mm=ms.filter(m=>m.startsWith(y));return [y,mm.length,sum(mm.map(m=>c.flows[m]))];}),share:{col:2,total:c.total,color:COC[c.co]},foot:['الإجمالي',ms.length,c.total]}):''}`);
+  if(ms.length){const cv=$('chC1'),{x,w,h}=setup(cv);const all=ms;const mx=niceMax(Math.max(...ms.map(m=>c.flows[m]))*1.25);const L=10,R=10,T=10,B=36;const bw=(w-L-R)/all.length;const bwid=Math.min(70,bw*.6);const hits=[];
+    const rot=bw<70;
+    all.forEach((m,i)=>{const cx=L+bw*(i+.5),v=c.flows[m],bh=(h-T-B)*v/mx;
+      x.fillStyle=COC[c.co];roundRect(x,cx-bwid/2,h-B-bh,bwid,bh,4);x.fill();
+      const lab=fmt(v);x.font=`bold 12px ${FONT}`;
+      if(x.measureText(lab).width<=bw-4){x.textAlign='center';x.fillStyle=TXC;x.fillText(lab,cx,h-B-bh-6);}else vText(x,lab,cx,h-B-bh-5,TXC,true);
+      x.font=`11.5px ${FONT}`;x.fillStyle=TXC;
+      if(!rot){x.textAlign='center';x.fillText(mLabel(m),cx,h-B+18);}
+      else{x.save();x.translate(cx,h-B+8);x.rotate(-Math.PI/4);x.textAlign='right';x.font=`10.5px ${FONT}`;x.fillText(mShort(m),0,4);x.restore();}
+      hits.push({x0:cx-bw/2,x1:cx+bw/2,m,v});});
+    bindHover(cv,(px)=>{const hh=hits.find(k=>px>=k.x0&&px<k.x1);return hh&&hh.v?{html:`${mLabel(hh.m)}<br><b>${fmt(hh.v)}</b>`}:null;});}
+}
+
+// ---------- KPI cards ----------
+let KF={},DKF={};
+function kpi(el,arr,store){$(el).innerHTML=arr.map((k,i)=>`<div class="kpi" style="--c:${k.c}" data-i="${i}"><div class="l">${k.l}</div><div class="v num">${k.v}</div><div class="s">${k.s||''}</div><div class="more">اضغط لعرض التفاصيل ←</div></div>`).join('');
+  arr.forEach((k,i)=>store[i]=k.f);$(el).querySelectorAll('.kpi').forEach(d=>d.onclick=()=>store[d.dataset.i]&&store[d.dataset.i]());}
+
+function render(){
+  const list=filtered();const ms=monthsSel();const yrs=uniq(DATA.months.map(m=>m.slice(0,4)));
+  const flowsSel=sum(list.map(c=>flowsIn(c,ms)));
+  const mTot=ms.map(m=>[m,sum(list.map(c=>c.flows[m]))]);const peak=mTot.reduce((a,b)=>b[1]>a[1]?b:a,['',0]);
+  const late=list.filter(c=>c.st==='متأخر'||c.st==='مستحق التحصيل');
+  const nextM=DATA.months.find(m=>m>=CUR);
+  const end90=list.filter(c=>c.end&&c.end>=TODAY&&c.end<='2027-03-08').sort((a,b)=>a.end.localeCompare(b.end));
+  const totAnn=sum(list.map(c=>c.annual));
+  const coDot=k=>`<span class="co" style="background:${COC[k]}"></span>${k}`;
+  kpi('kpis',[
+   {l:'عدد العقود',v:list.length,s:`قمة الريادة ${list.filter(c=>c.co==='قمة الريادة').length} • خطوط المستقبل ${list.filter(c=>c.co==='خطوط المستقبل').length}`,c:'#2563eb',
+    f:()=>modal('تفصيل عدد العقود',`${list.length} عقد`,
+      sect({t:'حسب الشركة',cols:['الشركة','عدد العقود'],rows:groupBy(list,'co',g=>g.length).map(([k,g])=>[coDot(k),g.length]),share:{col:1,total:list.length},colors:groupBy(list,'co',()=>0).map(([k])=>COC[k]),foot:['الإجمالي',list.length]})+
+      sect({t:'حسب المحطة / البند',cols:['المحطة / البند','عدد العقود'],rows:groupBy(list,'sec',g=>g.length).map(([k,g])=>[esc(k),g.length]).sort((a,b)=>b[1]-a[1]),share:{col:1,total:list.length,color:'#2563eb'},foot:['الإجمالي',list.length]})+
+      sect({t:'حسب الحالة',cols:['الحالة','عدد العقود'],rows:groupBy(list,'st',g=>g.length).map(([k,g])=>[tag(k),g.length]).sort((a,b)=>b[1]-a[1]),share:{col:1,total:list.length,color:'#7c3aed'},foot:['الإجمالي',list.length]}))},
+   {l:'إجمالي الإيجار السنوي / القيمة',v:fmt(totAnn),s:'مجموع عمود القيمة في الملف',c:'#0d9488',
+    f:()=>modal('تفصيل إجمالي الإيجار السنوي / القيمة',`الإجمالي <b>${fmt(totAnn)}</b>`,
+      sect({t:'حسب الشركة',cols:['الشركة','عدد العقود','القيمة'],rows:groupBy(list,'co',g=>sum(g.map(c=>c.annual))).map(([k,g,v])=>[coDot(k),g.length,v]),share:{col:2,total:totAnn},colors:groupBy(list,'co',()=>0).map(([k])=>COC[k]),foot:['الإجمالي',list.length,totAnn]})+
+      sect({t:'حسب المحطة / البند',cols:['المحطة / البند','عدد العقود','القيمة'],rows:groupBy(list,'sec',g=>sum(g.map(c=>c.annual))).map(([k,g,v])=>[esc(k),g.length,v]).sort((a,b)=>b[2]-a[2]),share:{col:2,total:totAnn,color:'#0d9488'},foot:['الإجمالي',list.length,totAnn]})+
+      sect({t:'حسب العقد',cols:['المستأجر','الوحدة','المحطة / البند','القيمة'],rows:[...list].sort((a,b)=>(b.annual||0)-(a.annual||0)).map(c=>[esc(c.ten),esc(c.unit),esc(c.sec),c.annual]),click:[...list].sort((a,b)=>(b.annual||0)-(a.annual||0)).map(c=>`openC(${c.id})`),share:{col:3,total:totAnn,color:'#0d9488'},foot:['الإجمالي','','',totAnn]}))},
+   {l:yr()?`التدفقات النقدية ${yr()}`:'إجمالي التدفقات حتى 2028',v:fmt(flowsSel),s:`${list.filter(c=>flowsIn(c,ms)>0).length} عقد له دفعات في الفترة`,c:'#d97706',
+    f:()=>{const yy=yr()?[yr()]:yrs;const yrows=yy.map(y=>{const m2=DATA.months.filter(m=>m.startsWith(y));const a=sum(list.filter(c=>c.co==='قمة الريادة').map(c=>flowsIn(c,m2))),b=sum(list.filter(c=>c.co==='خطوط المستقبل').map(c=>flowsIn(c,m2)));return [y,a,b,a+b];});
+      const srt=[...list].map(c=>[c,flowsIn(c,ms)]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
+      modal('تفصيل التدفقات النقدية',`الإجمالي <b>${fmt(flowsSel)}</b>`,
+      sect({t:'حسب السنة والشركة',cols:['السنة','قمة الريادة','خطوط المستقبل','الإجمالي'],rows:yrows,share:{col:3,total:flowsSel,color:'#d97706'},foot:['الإجمالي',sum(yrows.map(r=>r[1])),sum(yrows.map(r=>r[2])),flowsSel]})+
+      sect({t:'حسب المحطة / البند',cols:['المحطة / البند','عدد العقود','التدفقات'],rows:groupBy(list,'sec',g=>sum(g.map(c=>flowsIn(c,ms)))).map(([k,g,v])=>[esc(k),g.length,v]).sort((a,b)=>b[2]-a[2]),share:{col:2,total:flowsSel,color:'#d97706'},foot:['الإجمالي',list.length,flowsSel]})+
+      sect({t:'حسب العقد',cols:['المستأجر','الوحدة','عدد الدفعات','التدفقات'],rows:srt.map(([c,v])=>[esc(c.ten),esc(c.unit),ms.filter(m=>c.flows[m]).length,v]),click:srt.map(([c])=>`openC(${c.id})`),share:{col:3,total:flowsSel,color:'#d97706'},foot:['الإجمالي','','',flowsSel]}));}},
+   {l:'أعلى شهر تحصيل',v:peak[1]?fmt(peak[1]):'—',s:peak[0]?mLabel(peak[0]):'',c:'#7c3aed',f:()=>peak[0]&&openMonth(peak[0],list)},
+   {l:`المستحق في ${nextM?mLabel(nextM):''}`,v:fmt(sum(list.map(c=>c.flows[nextM]))),s:`${list.filter(c=>c.flows[nextM]).length} دفعة`,c:'#059669',f:()=>openMonth(nextM,list)},
+   {l:'عقود متأخرة / مستحقة التحصيل',v:late.length,s:late.map(c=>c.ten).slice(0,3).join('، ')+(late.length>3?'…':''),c:'#e11d48',
+    f:()=>modal('العقود المتأخرة / المستحقة التحصيل',`${late.length} عقد • إجمالي إيجارها ${fmt(sum(late.map(c=>c.annual)))}`,
+      sect({t:'حسب الحالة',cols:['الحالة','عدد العقود','الإيجار السنوي'],rows:groupBy(late,'st',g=>sum(g.map(c=>c.annual))).map(([k,g,v])=>[tag(k),g.length,v]),foot:['الإجمالي',late.length,sum(late.map(c=>c.annual))]})+
+      sect({t:'تفاصيل العقود',cols:['المستأجر','الوحدة','المحطة / البند','الحالة','الإيجار السنوي','الدفعة القادمة','الملاحظات'],rows:late.map(c=>[esc(c.ten),esc(c.unit),esc(c.sec),tag(c.st),c.annual,c.next?mShort(c.next)+' • '+fmt(c.nextAmt):'—',`<span style="white-space:normal">${esc(c.notes)}</span>`]),click:late.map(c=>`openC(${c.id})`)}))},
+   {l:'عقود تنتهي خلال 90 يوماً',v:end90.length,s:end90.map(c=>c.ten).slice(0,3).join('، ')+(end90.length>3?'…':''),c:'#ca8a04',
+    f:()=>modal('العقود التي تنتهي خلال 90 يوماً',`من ${TODAY} حتى 2027-03-08`,
+      sect({t:'تفاصيل العقود',cols:['المستأجر','الوحدة','المحطة / البند','نهاية العقد','الأيام المتبقية','الإيجار السنوي','الحالة'],rows:end90.map(c=>[esc(c.ten),esc(c.unit),esc(c.sec),c.end,Math.round((new Date(c.end)-new Date(TODAY))/864e5),c.annual,tag(c.st)]),click:end90.map(c=>`openC(${c.id})`),foot:['الإجمالي','','','','',sum(end90.map(c=>c.annual)),'']}))}
+  ],KF);
+  chartMonthly(list);
+  const secs=uniq(list.map(c=>c.sec)).map((s,i)=>({k:s,v:sum(list.filter(c=>c.sec===s).map(c=>flowsIn(c,ms))),extra:`<br>${list.filter(c=>c.sec===s).length} عقد`})).sort((a,b)=>b.v-a.v).map((s,i)=>({...s,c:PAL[i%PAL.length]}));
+  donut('chS','lgS',secs,it=>{$('fSec').value=$('fSec').value===it.k?'':it.k;render();},'التدفقات');
+  const tens=uniq(list.map(c=>c.ten)).map(t=>{const cs=list.filter(c=>c.ten===t);return {k:t,v:sum(cs.map(c=>flowsIn(c,ms))),c:COC[cs[0].co],extra:`<br>${cs.length} عقد: ${cs.map(c=>esc(c.unit)).join('، ')}`};}).filter(t=>t.v>0).sort((a,b)=>b.v-a.v).slice(0,12);
+  hbars('chT',tens,it=>{$('fQ').value=it.k;render();},'التدفقات');
+  chartYear(list);
+  table(list);
+}
+
+// ---------- contracts table ----------
+let sortK='total',sortD=-1;
+const COLS=[['i','م'],['co','الشركة'],['sec','المحطة / البند'],['ten','المستأجر'],['unit','الوحدة'],['annual','الإيجار السنوي / القيمة'],['start','بداية العقد'],['end','نهاية العقد'],['pay','نوع الدفعة'],['st','الحالة'],['next','الدفعة القادمة'],['yr','تدفقات الفترة'],['total','إجمالي التدفقات'],['notes','ملاحظات']];
+function table(list){
+  const ms=monthsSel();list.forEach(c=>c.yr=flowsIn(c,ms));
+  const rows=[...list].sort((a,b)=>{let va=a[sortK],vb=b[sortK];if(sortK==='i'){va=a.id;vb=b.id;}if(va==null)return 1;if(vb==null)return -1;return (typeof va==='number'?va-vb:String(va).localeCompare(String(vb),'ar'))*sortD;});
+  $('tbl').querySelector('thead').innerHTML='<tr>'+COLS.map(([k,t])=>`<th data-k="${k}">${t}${sortK===k?(sortD>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
+  $('tbl').querySelector('tbody').innerHTML=rows.map((c,i)=>`<tr class="click" onclick="openC(${c.id})"><td>${i+1}</td><td><span class="co" style="background:${COC[c.co]}"></span>${c.co}</td><td>${esc(c.sec)}</td><td><b>${esc(c.ten)}</b></td><td>${esc(c.unit)}</td>
+   <td class="num">${fmt(c.annual)}</td><td class="num">${c.start||'—'}</td><td class="num">${c.end||'—'}</td><td>${esc(c.pay)||'—'}</td><td>${tag(c.st)}</td>
+   <td class="num">${c.next?mShort(c.next)+' • '+fmt(c.nextAmt):'—'}</td><td class="num">${fmt(c.yr)}</td><td class="num"><b>${fmt(c.total)}</b></td><td class="note" title="${esc(c.notes)}">${esc(c.notes)||''}</td></tr>`).join('');
+  $('tbl').querySelector('tfoot').innerHTML=`<tr><td colspan="5">الإجمالي (${rows.length} عقد)</td><td class="num">${fmt(sum(rows.map(c=>c.annual)))}</td><td colspan="5"></td><td class="num">${fmt(sum(rows.map(c=>c.yr)))}</td><td class="num">${fmt(sum(rows.map(c=>c.total)))}</td><td></td></tr>`;
+  $('tbl').querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortK===k)sortD*=-1;else{sortK=k;sortD=['annual','yr','total'].includes(k)?-1:1;}render();});
+}
+
+// ---------- deeds ----------
+const D=DATA.deeds.map((d,i)=>({...d,city:d.city==='الاحساء'?'الهفوف - الاحساء':d.city,i:i+1,ppm:d.area?d.value/d.area:null}));
+const CITYC={};uniq(D.map(d=>d.city)).forEach((c,i)=>CITYC[c]=PAL[i%PAL.length]);
+opts($('dCity'),uniq(D.map(d=>d.city)),'كل المدن');opts($('dType'),uniq(D.map(d=>d.type)),'كل الأنواع');
+['dCity','dType'].forEach(id=>$(id).addEventListener('change',renderD));$('dQ').addEventListener('input',renderD);
+$('dReset').onclick=()=>{['dCity','dType','dQ'].forEach(id=>$(id).value='');renderD();};
+let dSortK='i',dSortD=1;
+function renderD(){
+  const ci=$('dCity').value,ty=$('dType').value,q=$('dQ').value.trim();
+  const L=D.filter(d=>(!ci||d.city===ci)&&(!ty||d.type===ty)&&(!q||[d.deed,d.plot,d.plan,d.dist,d.type,d.city].join(' ').includes(q)));
+  const tv=sum(L.map(d=>d.value)),ta=sum(L.map(d=>d.area));const top=[...L].sort((a,b)=>b.value-a.value);
+  const cityDot=k=>`<span class="co" style="background:${CITYC[k]}"></span>${esc(k)}`;
+  const byCity=groupBy(L,'city',g=>[g.length,sum(g.map(d=>d.area)),sum(g.map(d=>d.value))]).sort((a,b)=>b[2][2]-a[2][2]);
+  const byDist=groupBy(L,d=>d.dist+' — '+d.city,g=>[g.length,sum(g.map(d=>d.area)),sum(g.map(d=>d.value))]).sort((a,b)=>b[2][2]-a[2][2]);
+  const r2=n=>Math.round(n*100)/100;
+  const deedRows=arr=>arr.map(d=>[esc(d.type),esc(d.deed),esc(d.dist),cityDot(d.city),fmt2(d.area),fmt2(d.value)]);
+  kpi('dkpis',[
+   {l:'عدد العقارات',v:L.length,s:`${uniq(L.map(d=>d.city)).length} مدن • ${uniq(L.map(d=>d.dist)).length} أحياء`,c:'#2563eb',
+    f:()=>modal('تفصيل عدد العقارات',`${L.length} عقار`,
+      sect({t:'حسب المدينة',cols:['المدينة','عدد العقارات'],rows:byCity.map(([k,,v])=>[cityDot(k),v[0]]),share:{col:1,total:L.length},colors:byCity.map(([k])=>CITYC[k]),foot:['الإجمالي',L.length]})+
+      sect({t:'حسب الحي',cols:['الحي — المدينة','عدد العقارات'],rows:byDist.map(([k,,v])=>[esc(k),v[0]]),share:{col:1,total:L.length,color:'#2563eb'},foot:['الإجمالي',L.length]})+
+      sect({t:'حسب نوع العقار',cols:['نوع العقار','عدد العقارات'],rows:groupBy(L,'type',g=>g.length).map(([k,g])=>[esc(k),g.length]),share:{col:1,total:L.length,color:'#7c3aed'},foot:['الإجمالي',L.length]}))},
+   {l:'إجمالي قيمة الصكوك',v:fmt(tv),s:'ريال',c:'#d97706',
+    f:()=>modal('تفصيل إجمالي قيمة الصكوك',`الإجمالي <b>${fmt2(r2(tv))}</b> ريال`,
+      sect({t:'حسب المدينة',cols:['المدينة','عدد العقارات','القيمة'],rows:byCity.map(([k,,v])=>[cityDot(k),v[0],v[2]]),share:{col:2,total:tv},colors:byCity.map(([k])=>CITYC[k]),foot:['الإجمالي',L.length,tv]})+
+      sect({t:'حسب الحي',cols:['الحي — المدينة','عدد العقارات','القيمة'],rows:byDist.map(([k,,v])=>[esc(k),v[0],v[2]]),share:{col:2,total:tv,color:'#d97706'},foot:['الإجمالي',L.length,tv]}))},
+   {l:'إجمالي المساحة',v:fmt2(r2(ta))+' م²',s:'',c:'#0d9488',
+    f:()=>modal('تفصيل إجمالي المساحة',`الإجمالي <b>${fmt2(r2(ta))}</b> م²`,
+      sect({t:'حسب المدينة',cols:['المدينة','عدد العقارات','المساحة م²'],rows:byCity.map(([k,,v])=>[cityDot(k),v[0],fmt2(r2(v[1]))]),foot:['الإجمالي',L.length,fmt2(r2(ta))]})+
+      sect({t:'حسب الحي',cols:['الحي — المدينة','عدد العقارات','المساحة م²'],rows:byDist.map(([k,,v])=>[esc(k),v[0],fmt2(r2(v[1]))]),foot:['الإجمالي',L.length,fmt2(r2(ta))]}))},
+   {l:'متوسط سعر المتر',v:ta?fmt(tv/ta):'—',s:'ريال / م²',c:'#7c3aed',
+    f:()=>modal('تفصيل متوسط سعر المتر',`القيمة ÷ المساحة = ${fmt2(r2(tv))} ÷ ${fmt2(r2(ta))} = <b>${ta?fmt(tv/ta):'—'}</b> ريال / م²`,
+      sect({t:'حسب المدينة',cols:['المدينة','المساحة م²','القيمة','سعر المتر'],rows:byCity.map(([k,,v])=>[cityDot(k),fmt2(r2(v[1])),v[2],v[2]/v[1]]).sort((a,b)=>b[3]-a[3]),foot:['الإجمالي',fmt2(r2(ta)),tv,ta?tv/ta:0]})+
+      sect({t:'حسب الحي',cols:['الحي — المدينة','المساحة م²','القيمة','سعر المتر'],rows:byDist.map(([k,,v])=>[esc(k),fmt2(r2(v[1])),v[2],v[2]/v[1]]).sort((a,b)=>b[3]-a[3])}))},
+   {l:'أعلى صك قيمة',v:top[0]?fmt(top[0].value):'—',s:top[0]?`${esc(top[0].type)} • ${esc(top[0].dist)} - ${esc(top[0].city)}`:'',c:'#e11d48',
+    f:()=>modal('أعلى الصكوك قيمة','ترتيب العقارات من الأعلى قيمة',
+      sect({t:'كل العقارات مرتبة بالقيمة',cols:['نوع العقار','رقم الصك','الحي','المدينة','المساحة م²','القيمة'],rows:deedRows(top),foot:['الإجمالي','','','',fmt2(r2(ta)),fmt2(r2(tv))]}))}
+  ],DKF);
+  const cities=byCity.map(([k,,v])=>({k,v:v[2],c:CITYC[k],n:v[0],a:fmt(v[1])+' م²',extra:`<br>${v[0]} عقار • ${fmt2(r2(v[1]))} م²`}));
+  colChart('chC',cities,it=>{$('dCity').value=$('dCity').value===it.k?'':it.k;renderD();});
+  const dists=uniq(L.map(d=>d.dist)).map(s=>({k:s,v:sum(L.filter(d=>d.dist===s).map(d=>d.value)),extra:`<br>${L.filter(d=>d.dist===s).length} عقار`})).sort((a,b)=>b.v-a.v);
+  donut('chD','lgD',dists,null,'قيمة الصكوك');
+  scatter(L);
+  const rows=[...L].sort((a,b)=>{const va=a[dSortK],vb=b[dSortK];return (typeof va==='number'?va-vb:String(va).localeCompare(String(vb),'ar'))*dSortD;});
+  const DC=[['i','م'],['date','التاريخ'],['type','نوع العقار'],['deed','رقم الصك'],['plot','رقم القطعة'],['plan','رقم المخطط'],['area','المساحة م²'],['value','قيمة الصك'],['ppm','سعر المتر'],['dist','الحي'],['city','المدينة']];
+  $('dtbl').querySelector('thead').innerHTML='<tr>'+DC.map(([k,t])=>`<th data-k="${k}">${t}${dSortK===k?(dSortD>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
+  $('dtbl').querySelector('tbody').innerHTML=rows.map(d=>`<tr><td>${d.i}</td><td class="num">${d.date||'—'}</td><td>${esc(d.type)}</td><td class="num">${esc(d.deed)}</td><td>${esc(d.plot)||'—'}</td><td>${esc(d.plan)}</td><td class="num">${fmt2(d.area)}</td><td class="num"><b>${fmt2(d.value)}</b></td><td class="num">${fmt(d.ppm)}</td><td>${esc(d.dist)}</td><td>${cityDot(d.city)}</td></tr>`).join('');
+  $('dtbl').querySelector('tfoot').innerHTML=`<tr><td colspan="6">الإجمالي (${rows.length} عقار)</td><td class="num">${fmt2(r2(ta))}</td><td class="num">${fmt2(r2(tv))}</td><td class="num">${ta?fmt(tv/ta):''}</td><td colspan="2"></td></tr>`;
+  $('dtbl').querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(dSortK===k)dSortD*=-1;else{dSortK=k;dSortD=['area','value','ppm'].includes(k)?-1:1;}renderD();});
+}
+function scatter(L){
+  const cv=$('chP'),{x,w,h}=setup(cv);const Lm=56,R=16,T=14,B=36,pw=w-Lm-R,ph=h-T-B;
+  const mxA=niceMax(Math.max(1,...L.map(d=>d.area))*1.05),mxV=niceMax(Math.max(1,...L.map(d=>d.value))*1.1);const mxP=Math.max(1,...L.map(d=>d.ppm||0));
+  for(let i=0;i<=4;i++){const y=T+ph-ph*i/4;x.strokeStyle=GRIDC;x.beginPath();x.moveTo(Lm,y);x.lineTo(w-R,y);x.stroke();x.fillStyle=MUTC;x.textAlign='right';x.fillText(cmp(mxV*i/4),Lm-6,y+4);
+    const xx=Lm+pw*i/4;x.textAlign='center';x.fillText(fmt(mxA*i/4),xx,T+ph+16);}
+  x.fillStyle=TXC;x.fillText('المساحة (م²)',Lm+pw/2,h-3);
+  const pts=L.map(d=>({d,px:Lm+pw*d.area/mxA,py:T+ph-ph*d.value/mxV,r:4+8*(d.ppm||0)/mxP}));
+  pts.forEach(p=>{x.fillStyle=CITYC[p.d.city]+'b3';x.strokeStyle=CITYC[p.d.city];x.beginPath();x.arc(p.px,p.py,p.r,0,7);x.fill();x.stroke();});
+  [...pts].sort((a,b)=>b.d.value-a.d.value).slice(0,3).forEach(p=>{x.fillStyle=TXC;x.font=`bold 11.5px ${FONT}`;x.textAlign=p.px>w/2?'right':'left';x.fillText(cmp(p.d.value),p.px+(p.px>w/2?-p.r-4:p.r+4),p.py+4);});
+  x.font=`12px ${FONT}`;legend($('lgP'),Object.entries(CITYC).map(([k,c])=>[c,k]));
+  bindHover(cv,(px,py)=>{const p=pts.find(p=>Math.hypot(px-p.px,py-p.py)<=p.r+3);return p?{html:`<b>${esc(p.d.type)} — ${esc(p.d.dist)}</b><br>${esc(p.d.city)}<br>صك: ${esc(p.d.deed)}<br>المساحة: ${fmt2(p.d.area)} م²<br>القيمة: <b>${fmt2(p.d.value)}</b><br>سعر المتر: ${fmt(p.d.ppm)}`}:null;});
+}
+
+// ---------- tabs ----------
+let view='rent';
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));view=t.dataset.v;
+  $('v-rent').classList.toggle('hide',view!=='rent');$('v-deeds').classList.toggle('hide',view!=='deeds');$('f-rent').classList.toggle('hide',view!=='rent');$('f-deeds').classList.toggle('hide',view!=='deeds');view==='rent'?render():renderD();});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>view==='rent'?render():renderD(),150);});
+render();
+const tb=document.querySelector('.toolbar');addEventListener('scroll',()=>tb.classList.toggle('stuck',scrollY>tb.offsetTop-2));
+</script>
+</body>
+</html>
