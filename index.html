@@ -171,7 +171,7 @@ function status(c){const n=c.notes;
   if(/انتظار التحصيل|مستحق التحصيل|متبقي/.test(n)) return 'مستحق التحصيل';
   if(/مسدد|تستحق الدفعة القادمة/.test(n)) return 'مسدد';
   return 'منتظم';}
-DATA.contracts.forEach((c,i)=>{c.id=i;c.st=status(c);c.total=sum(Object.values(c.flows));
+DATA.contracts.forEach((c,i)=>{if(c.co==='قمة الريادة'&&c.unit==='محطة التحلية')c.sec='محطة شبيطة';c.id=i;c.st=status(c);c.total=sum(Object.values(c.flows));
   const nx=Object.keys(c.flows).sort().find(m=>m>=CUR); c.next=nx||null; c.nextAmt=nx?c.flows[nx]:null;});
 const tag=s=>`<span class="tag" style="color:${ST[s]};background:${ST[s]}18;border:1px solid ${ST[s]}55">${s}</span>`;
 
